@@ -3,16 +3,20 @@ const paymentRouter = express.Router();
 const {userAuth} = require('../middlewares/auth')
 const razorpayInstance = require('../utils/razorpay')
 const Payment = require('../models/payment')
+const {membershipAmount} = require('../utils/constants')
 paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
     try{
+      const {membershipType} = req.body;
+      const {firstName,lastName,emailId} = req.user;
       const order = await razorpayInstance.orders.create({
-        amount: 70000,  // Amount is in 700 rs. // Amount is in currency subunits(paise in this case)
+        amount: membershipAmount[membershipType] * 100,  // Amount is in currency subunits(paise in this case)
         currency: "INR",
         receipt: "receipt#1",
         notes:{
-           firstName:"value1",
-           lastName:"value2",
-           membershipType:"silver"
+           firstName,
+           lastName,
+           emailId,
+           membershipType
         }
       })
       //Save to database
@@ -32,7 +36,7 @@ paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
 
       //Return back my order details to frontend
       // res.json({order});
-      res.json({...savedPayment.toJSON()});
+      res.json({...savedPayment.toJSON(),keyId:process.env.RAZORPAY_KEY_ID});
     }
     catch(err){
         res.status(400).send("Error:" + err.message)
