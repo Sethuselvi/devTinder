@@ -3,7 +3,8 @@ const paymentRouter = express.Router();
 const {userAuth} = require('../middlewares/auth')
 const razorpayInstance = require('../utils/razorpay')
 const Payment = require('../models/payment')
-const {membershipAmount} = require('../utils/constants')
+const {membershipAmount} = require('../utils/constants');
+const payment = require('../models/payment');
 paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
     try{
       const {membershipType} = req.body;
@@ -42,5 +43,42 @@ paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
         res.status(400).send("Error:" + err.message)
     }
 
+})
+
+paymentRouter.post('/payment/webhook',async (req,res)=>{
+  try{
+    const webHooksignature = req.headers("X-Razorpay-Signature");
+    const isWebhookValid = razorpayInstance.validateWebHookSignature(
+      JSON.stringify(req.body),
+      webHooksignature,
+      process.env.RAZORPAY_WEBHOOK_SECRET
+    )
+    if(!isWebhookValid){
+      return res.status(400).send({msg:"Webhook signature is Invalid"})
+    }
+
+    //Update payment status in DB
+    const paymentDetails = req.body.payload.payment.entity;
+    constpayment = await Payment.findOne({orderId:paymentDetails.order_id})
+    payment.status = paymentDetails.status;
+    await payment.save();
+
+    const user = await User.findOne({_id:payment.userId})
+    user.isPremium = true;
+    user.membership = paymentDetails.notes.membershipType;
+    await user.save();
+    //Update user as premium
+
+    //if(req.body.event === "payment.captured"){}
+
+    //if(req.body.event === "payment.failed"){}
+    //return success response to razorpay
+
+    return res.status(200).send({msg:"Webhook received successfully"})
+
+
+  }catch(err){
+    return res.status(500).send("Error:" + err.message)
+  }
 })
 module.exports = paymentRouter;
