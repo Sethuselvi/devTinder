@@ -3,9 +3,11 @@ const paymentRouter = express.Router();
 const {userAuth} = require('../middlewares/auth')
 const razorpayInstance = require('../utils/razorpay')
 const Payment = require('../models/payment')
+const User = require('../models/user')
 const {membershipAmount} = require('../utils/constants');
 const payment = require('../models/payment');
 const {validateWebhookSignature} = require('razorpay/dist/utils/razorpay-utils');
+console.log(validateWebhookSignature)
 paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
     try{
       const {membershipType} = req.body;
@@ -60,7 +62,7 @@ paymentRouter.post('/payment/webhook',async (req,res)=>{
 
     //Update payment status in DB
     const paymentDetails = req.body.payload.payment.entity;
-    constpayment = await Payment.findOne({orderId:paymentDetails.order_id})
+    const payment = await Payment.findOne({orderId:paymentDetails.order_id})
     payment.status = paymentDetails.status;
     await payment.save();
 
