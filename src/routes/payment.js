@@ -7,7 +7,6 @@ const User = require('../models/user')
 const {membershipAmount} = require('../utils/constants');
 const payment = require('../models/payment');
 const {validateWebhookSignature} = require('razorpay/dist/utils/razorpay-utils');
-console.log(validateWebhookSignature)
 paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
     try{
       const {membershipType} = req.body;
@@ -51,7 +50,7 @@ paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
 paymentRouter.post('/payment/webhook',async (req,res)=>{
   try{
     const webHooksignature = req.headers("X-Razorpay-Signature");
-    const isWebhookValid = razorpayInstance.validateWebhookSignature(
+    const isWebhookValid = validateWebhookSignature(
       JSON.stringify(req.body),
       webHooksignature,
       process.env.RAZORPAY_WEBHOOK_SECRET
