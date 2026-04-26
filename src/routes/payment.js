@@ -50,7 +50,7 @@ paymentRouter.post('/payment/create',userAuth,async(req,res)=>{
 paymentRouter.post('/payment/webhook',async (req,res)=>{
   try{
     console.log('Webhook called');
-    const webHooksignature = req.get("X-Razorpay-Signature");
+    const webHooksignature = req.header("X-Razorpay-Signature");
     console.log('webHookSignature',webHooksignature)
     const isWebhookValid = validateWebhookSignature(
       JSON.stringify(req.body),
