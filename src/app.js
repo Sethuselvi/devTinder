@@ -4,9 +4,20 @@ const connectDB = require('./config/database');
 
 const cookieParser = require('cookie-parser');
 const cors = require("cors");
+
 require("dotenv").config();
 require("./utils/cronjob")
-
+const http = require('http');
+const socket = require('socket.io');
+const server = http.createServer(app);
+const io =socket(server,{
+    cors:{
+        origin:"http://localhost:5173",
+    },
+})
+io.on("connection",(socket)=>{
+    //Handle events
+})
 app.use(cookieParser())
 
 app.use(express.json())
@@ -32,7 +43,7 @@ app.use("/",paymentRouter)
 
 connectDB().then(()=>{
     console.log("Database Connection established...")
-    app.listen(process.env.PORT, () => {
+    server.listen(process.env.PORT, () => {
     console.log("Server is running on port " + process.env.PORT);
 })
 }).catch((err)=>{
