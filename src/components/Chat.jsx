@@ -1,9 +1,23 @@
 import { useParams } from 'react-router'
-import { useState } from 'react'
+import { useState,useEffect, use } from 'react'
+import { createSocketConnection } from '../utils/socket'
+import { useSelector } from 'react-redux'
 const Chat = () => {
   const {targetUserId} = useParams()
   console.log(targetUserId)
   const [messages, setMessages] = useState([{text:'Hi Sethuselvi'}])
+  const user = useSelector((store)=>store.user)
+  const userId = user?._id
+   useEffect(()=>{
+    if(!userId || !targetUserId) return;
+    const socket = createSocketConnection()
+    //As soon as the page loaded,the socket connection is made and joinChat event is emitted
+    socket.emit("joinChat", {firstName: user?.firstName, userId, targetUserId})
+    return(()=>{
+      socket.disconnect();
+    })
+   },[userId,targetUserId])
+
   return (
     <div className="w-1/2 mx-auto border border-cyan-600 m-5 h-[70vh] flex flex-col">
       <h1 className="p-5 border-b border-cyan-600">Chat</h1>
