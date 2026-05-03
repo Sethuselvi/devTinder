@@ -7,17 +7,10 @@ const cors = require("cors");
 
 require("dotenv").config();
 require("./utils/cronjob")
+const initializeSocket = require('./utils/socket');
 const http = require('http');
-const socket = require('socket.io');
 const server = http.createServer(app);
-const io =socket(server,{
-    cors:{
-        origin:"http://localhost:5173",
-    },
-})
-io.on("connection",(socket)=>{
-    //Handle events
-})
+initializeSocket(server);
 app.use(cookieParser())
 
 app.use(express.json())
