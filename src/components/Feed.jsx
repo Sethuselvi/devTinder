@@ -13,7 +13,6 @@ const Feed = () => {
     if(feed) return
     try{
     const res = await axios.get(BASE_URL + "/feed",{withCredentials:true});
-    console.log(res)
 
     //Using feed slice
     dispatch(addFeed(res?.data?.users))

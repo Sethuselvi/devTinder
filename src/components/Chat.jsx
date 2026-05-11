@@ -2,22 +2,40 @@ import { useParams } from 'react-router'
 import { useState,useEffect, use } from 'react'
 import { createSocketConnection } from '../utils/socket'
 import { useSelector } from 'react-redux'
+import { BASE_URL } from '../utils/constants'
+import axios from 'axios'
 const Chat = () => {
   const {targetUserId} = useParams()
-  console.log(targetUserId)
   const [messages, setMessages] = useState([])
   const [newMessage, setNewMessage] = useState('')
   const user = useSelector((store)=>store.user)
   const userId = user?._id
+
+  const fetchChatMessages = async ()=>{
+    const chat = await axios.get(BASE_URL + "/chat/" + targetUserId,{withCredentials:true})
+
+    const chatMessages = chat?.data?.messages.map((msg)=>{
+    const {senderId,text} =msg
+    return{
+      firstName: senderId?.firstName,
+      lastName: senderId?.lastName,
+      text
+    }
+  })
+  setMessages(chatMessages)
+  }
+
+  useEffect(()=>{
+    fetchChatMessages()
+  },[])
   
    useEffect(()=>{
     if(!userId || !targetUserId) return;
     const socket = createSocketConnection()
     //As soon as the page loaded,the socket connection is made and joinChat event is emitted
-    socket.emit("joinChat", {firstName: user?.firstName, userId, targetUserId})
-    socket.on("messageReceived", ({firstName,text})=>{
-        console.log(firstName + " " + text)
-        setMessages((messages)=>[...messages, {firstName,text}])
+    socket.emit("joinChat", {firstName: user?.firstName, lastName: user?.lastName, userId, targetUserId})
+    socket.on("messageReceived", ({firstName,lastName,text})=>{
+        setMessages((messages)=>[...messages, {firstName,lastName,text}])
       })
     return(()=>{
       socket.disconnect();
@@ -26,12 +44,13 @@ const Chat = () => {
    const sendMessage = ()=>{
      const socket = createSocketConnection()
      socket.emit("sendMessage", {
-        firstName: user?.firstName, 
+        firstName: user?.firstName,
+        lastName: user?.lastName, 
         userId, 
         targetUserId,
         text: newMessage
       })
-      
+      setNewMessage("")
   }
 
   return (
@@ -41,9 +60,9 @@ const Chat = () => {
         messages.map((msg,index)=>{
           // return <div key={index}>{msg.text}</div>
           return (
-             <div className="chat chat-start" key ={index} >
+             <div className={"chat" + (user.firstName === msg.firstName ? " chat-start" : " chat-end")} key ={index} >
             <div className="chat-header" >
-              {msg.firstName}
+              {`${msg.firstName} ${msg.lastName}`}
               <time className="text-xs opacity-50">2 hours ago</time>
             </div>
             <div className="chat-bubble" >{msg.text}</div>
