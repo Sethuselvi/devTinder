@@ -24,7 +24,6 @@ cron.schedule("0 25 12 * * * ",async ()=>{
                 const res = await sendEmail.run(
                     'New Friend Requests pending for ' + email ,'There are so many requests pending,please login to tinderdev.com' ,
                 )
-                console.log(res)
             }
             catch(err){
                 console.err(err)

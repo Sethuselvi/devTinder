@@ -45,7 +45,6 @@ requestRouter.post('/request/send/:status/:toUserId',userAuth,async (req,res)=>{
     const data = await connectionRequest.save();
     //Calling the run function in sendEmail
     const emailRes = await sendEmail.run("A new friend request from " + req.user.firstName,  req.user.firstName  + "is " + status + " in " + toUser.firstName);
-    console.log(emailRes)
     res.json({
         message:req.user.firstName + " is " + status + " in " + toUser.firstName,
         data
@@ -69,14 +68,10 @@ requestRouter.post('/request/review/:status/:requestId',userAuth,async(req,res)=
         toUserId:loggedInUser._id,
         status:"intrested",
     })
-   console.log( {_id:requestId,
-        toUserId:loggedInUser._id,
-        })
     if(!connectionRequest){
         return res.status(404).json({message:"Connection Request not found"})
     }
     connectionRequest.status = status;
-    console.log(connectionRequest.status)
     const data = await connectionRequest.save()
     
     res.json({message:"Connection request " + status ,data});

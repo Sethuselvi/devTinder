@@ -8,7 +8,6 @@ authRouter.use(express.json());
 const { userAuth } = require("../middlewares/auth");
 
 authRouter.post("/signup", async (req, res) => {
-  // console.log(req.body)
   try {
     //Data validation at API level before saving to database
     ValidateSignupData(req);
@@ -16,7 +15,7 @@ authRouter.post("/signup", async (req, res) => {
     const { firstName, lastName, emailId, password, skills } = req.body;
     //Encrypt password
     const passwordHash = await bcrypt.hash(password, 10);
-    console.log(passwordHash);
+
     //Creating new instance of user model
     const user = new User({
       firstName,
@@ -65,7 +64,6 @@ authRouter.patch("/profile/forgotPassword", userAuth, async (req, res) => {
     const newpassword  = req.body.password;
     ValidateNewPassword(req);
       const newpasswordHash = await bcrypt.hash(newpassword, 10);
-      console.log(newpasswordHash);
       user.password = newpasswordHash;
       await user.save();
       res.send("Password updated successfully");
