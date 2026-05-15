@@ -29,7 +29,7 @@ io.on("connection",(socket)=>{
             }
               chat.messages.push({senderId:userId,text}) 
                await chat.save()
-            io.to(roomId).emit("messageReceived",{firstName,lastName,text})
+            io.to(roomId).emit("messageReceived",{firstName,lastName,text,  createdAt: new Date()})
         }catch(err){
             console.error("Error saving message:",err)
         }
