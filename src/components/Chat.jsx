@@ -15,11 +15,12 @@ const Chat = () => {
     const chat = await axios.get(BASE_URL + "/chat/" + targetUserId,{withCredentials:true})
 
     const chatMessages = chat?.data?.messages.map((msg)=>{
-    const {senderId,text} =msg
+    const {senderId,text,createdAt} =msg
     return{
       firstName: senderId?.firstName,
       lastName: senderId?.lastName,
-      text
+      text,
+      createdAt
     }
   })
   setMessages(chatMessages)
@@ -34,8 +35,8 @@ const Chat = () => {
     const socket = createSocketConnection()
     //As soon as the page loaded,the socket connection is made and joinChat event is emitted
     socket.emit("joinChat", {firstName: user?.firstName, lastName: user?.lastName, userId, targetUserId})
-    socket.on("messageReceived", ({firstName,lastName,text})=>{
-        setMessages((messages)=>[...messages, {firstName,lastName,text}])
+    socket.on("messageReceived", ({firstName,lastName,text,createdAt})=>{
+        setMessages((messages)=>[...messages, {firstName,lastName,text,createdAt}])
       })
     return(()=>{
       socket.disconnect();
@@ -63,7 +64,12 @@ const Chat = () => {
              <div className={"chat" + (user.firstName === msg.firstName ? " chat-start" : " chat-end")} key ={index} >
             <div className="chat-header" >
               {`${msg.firstName} ${msg.lastName}`}
-              <time className="text-xs opacity-50">2 hours ago</time>
+              <time className="text-xs opacity-50">
+              {new Date(msg.createdAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                })}
+            </time>
             </div>
             <div className="chat-bubble" >{msg.text}</div>
             <div className="chat-footer opacity-50">Seen</div>
