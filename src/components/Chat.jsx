@@ -42,6 +42,30 @@ const Chat = () => {
       socket.disconnect();
     })
    },[userId,targetUserId])
+
+const formatMessageDate = (date) => {
+   const messageDate = new Date(date)
+  const todayDate = new Date();
+  const yesterdayDate = new Date();
+  yesterdayDate.setDate(todayDate.getDate() - 1);
+  console.log(yesterdayDate)
+  messageDate.toDateString();
+  console.log(messageDate)
+  const isToday =
+    messageDate.toDateString() === todayDate.toDateString()
+
+  const isYesterday =
+    messageDate.toDateString() === yesterdayDate.toDateString()
+
+  return isToday ? "Today" :isYesterday ? "Yesterday" :  messageDate.toLocaleDateString([], {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+
+}
+ 
+
    const sendMessage = ()=>{
      const socket = createSocketConnection()
      socket.emit("sendMessage", {
@@ -60,7 +84,23 @@ const Chat = () => {
       <div className='flex-1 overflow-scroll p-5'>{
         messages.map((msg,index)=>{
           // return <div key={index}>{msg.text}</div>
+              const currentDate =  formatMessageDate(msg.createdAt)
+              const previousMessage = messages[index - 1]
+
+              const previousDate = previousMessage && formatMessageDate(previousMessage.createdAt)
+
+              const showDateSeparator =currentDate !== previousDate
+
+
           return (
+             <div  key={msg._id}>
+              {showDateSeparator && (
+            <div className="text-center my-4">
+              <span className="bg-gray-800 text-white text-xs px-3 py-1 rounded-full">
+                {currentDate}
+              </span>
+            </div>
+          )}
              <div className={"chat" + (user.firstName === msg.firstName ? " chat-start" : " chat-end")} key ={index} >
             <div className="chat-header" >
               {`${msg.firstName} ${msg.lastName}`}
@@ -72,8 +112,8 @@ const Chat = () => {
             </time>
             </div>
             <div className="chat-bubble" >{msg.text}</div>
-            <div className="chat-footer opacity-50">Seen</div>
           </div> 
+          </div>
         )})
         }</div>
       <div className='p-5 border-t border-cyan-600 flex items-center gap-2'>
